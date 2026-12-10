@@ -1,0 +1,88 @@
+/* Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE). */
+
+.clogem-tikz {
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--borderColor);
+  border-radius: 0.5rem;
+  background: var(--mainBg);
+  color: var(--textColor);
+}
+
+.clogem-tikz[data-upgraded="true"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.clogem-tikz__stage {
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.clogem-tikz__stage svg {
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* Fixed-palette diagrams that opt out of dark-mode stroke inversion keep a
+ * readable light surface in dark mode so black strokes never vanish. */
+.theme-mode-dark .clogem-tikz[data-upgraded="true"][data-invert-dark="false"] .clogem-tikz__stage {
+  background: #ffffff;
+  color: #1f2328;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme-mode-auto .clogem-tikz[data-upgraded="true"][data-invert-dark="false"] .clogem-tikz__stage {
+    background: #ffffff;
+    color: #1f2328;
+    padding: 0.75rem;
+    border-radius: 0.375rem;
+  }
+}
+
+/* Readable source fallback before JS upgrade or when JavaScript is disabled */
+.clogem-tikz__source {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.375rem;
+  background: var(--codeBg);
+  color: var(--codeColor);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.clogem-tikz[data-tikz-error="true"] {
+  border-color: var(--errorBorder, #fecaca);
+  background: var(--errorBg, var(--mainBg));
+  color: var(--errorText, #b91c1c);
+}
+
+.clogem-tikz__toast {
+  position: absolute;
+  top: 6px;
+  left: 40px;
+  z-index: 11;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  background: var(--customBlockBg, #f1f3f5);
+  color: var(--textColor, #2c3e50);
+  border: 1px solid var(--borderColor, #dfe2e6);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.clogem-tikz__toast.is-visible {
+  opacity: 1;
+}

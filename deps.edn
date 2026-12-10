@@ -1,0 +1,7 @@
+;; Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE).
+;; Aggregate classpath exposing all official cloyez/clogem-press-plugins modules.
+;; Individual plugins can also be loaded via `:deps/root "tabs"`,
+;; `:deps/root "diagrams"`, or `:deps/root "zoom"`.
+{:paths ["tabs/src" "tabs/resources"
+         "diagrams/src" "diagrams/resources"
+         "zoom/src" "zoom/resources"]}

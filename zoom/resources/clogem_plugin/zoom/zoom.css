@@ -1,0 +1,36 @@
+/* Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE). */
+
+.medium-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: opacity;
+  z-index: 90;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.medium-zoom--opened .medium-zoom-overlay {
+  cursor: pointer;
+  cursor: zoom-out;
+  opacity: 1;
+}
+
+.medium-zoom-image {
+  cursor: pointer;
+  cursor: zoom-in;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.medium-zoom-image--hidden {
+  visibility: hidden;
+}
+
+.medium-zoom-image--opened {
+  position: relative;
+  cursor: pointer;
+  cursor: zoom-out;
+  will-change: transform;
+  z-index: 91;
+}

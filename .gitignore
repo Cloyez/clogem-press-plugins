@@ -1,0 +1,14 @@
+.cpcache/
+.clj-kondo/.cache/
+.lsp/
+.calva/
+target/
+dist/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+*.tmp

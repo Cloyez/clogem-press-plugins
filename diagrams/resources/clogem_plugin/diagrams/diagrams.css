@@ -1,0 +1,46 @@
+/* Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE). */
+
+.clogem-diagram {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid var(--borderColor);
+  border-radius: 0.5rem;
+  background: var(--mainBg);
+  overflow-x: auto;
+}
+
+.clogem-diagram[data-upgraded="true"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.clogem-diagram__svg {
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.clogem-diagram__svg svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* No-JS and pre-upgrade readable source fallback */
+.clogem-diagram__source {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.375rem;
+  background: var(--codeBg);
+  color: var(--codeColor);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.clogem-diagram[data-diagram-error="true"] {
+  border-color: var(--errorBorder, #fecaca);
+  background: var(--errorBg, var(--mainBg));
+}

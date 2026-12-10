@@ -1,0 +1,2 @@
+;; Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE).
+{:paths ["src" "resources"]}

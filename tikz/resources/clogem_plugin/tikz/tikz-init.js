@@ -1,4 +1,8 @@
 // Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE).
+// SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+// Exhibit A Secondary License (scoped strictly to `plugins/tikz/`): This Source Code
+// may also be made available under GNU General Public License, version 3.0, or any
+// later version when the conditions set forth in EPL-2.0 are satisfied (see tikz/LICENSE).
 (function () {
   "use strict";
 
@@ -20,6 +24,10 @@
   }
 
   var assetBase = discoverAssetBase();
+
+  function getEngineApi() {
+    return window.TikzJax || window.TikzJaxCJK || null;
+  }
 
   function readConfig() {
     var defaults = { invertDark: true, copyButton: true };
@@ -111,7 +119,7 @@
     if (!el || el.getAttribute("data-upgraded") === "true") return Promise.resolve();
     if (el.getAttribute("data-upgrading") === "true") return Promise.resolve();
 
-    var api = window.TikzJaxCJK;
+    var api = getEngineApi();
     if (!api || typeof api.renderTikzBlock !== "function") return Promise.resolve();
 
     var code = extractSource(el);
@@ -139,7 +147,7 @@
       .then(function (svg) {
         el.removeAttribute("data-upgrading");
         if (!svg) {
-          var errNode = stage.querySelector(".tikzjax-cjk-error");
+          var errNode = stage.querySelector(".tikzjax-error, .tikzjax-cjk-error");
           if (errNode) {
             stage.style.display = "";
           } else if (stage.parentNode) {
@@ -175,7 +183,7 @@
   }
 
   function initTikz(root) {
-    var api = window.TikzJaxCJK;
+    var api = getEngineApi();
     if (!api || typeof api.renderTikzBlock !== "function") return;
 
     var cfg = readConfig();

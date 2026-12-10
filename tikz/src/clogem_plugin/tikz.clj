@@ -1,14 +1,20 @@
 ;; Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE).
+;; SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+;; Exhibit A Secondary License (scoped strictly to `plugins/tikz/`): This Source Code
+;; may also be made available under GNU General Public License, version 3.0, or any
+;; later version when the conditions set forth in EPL-2.0 are satisfied (see tikz/LICENSE).
 (ns clogem-plugin.tikz
   "Official `:tikz` plugin — self-hosted LaTeX & TikZ diagram rendering
-  (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`, `tikz-3dplot`)
-  powered by `core-tikzjax-pro` with out-of-the-box CJK (Chinese/Japanese/Korean)
-  layout compatibility and one-click HD font-inlined PNG export.
+  (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`, `forest`,
+  `siunitx`, `mathtools`, `tikz-3dplot`, `tikz-feynhand`, and 44 bundled TeX
+  packages) powered by the v2 WebAssembly TeX Worker engine with native
+  `\\DeclareUnicodeCharacter` CJK layout compatibility (including Chinese node IDs
+  and automatic line breaking) and one-click 3x HD font-inlined PNG export.
 
   Fetches and SHA-256-verifies the prebuilt multi-file browser bundle archive
-  into the shared plugin cache at build time via
-  `clogem.plugins/ensure-cached-archive!` (zero external CDN requests in the
-  reader's browser and zero bytes on pages without TikZ fences), supports
+  (with 152 externalized WOFF2 TeX fonts) into the shared plugin cache at build
+  time via `clogem.plugins/ensure-cached-archive!` (zero external CDN requests in
+  the reader's browser and zero bytes on pages without TikZ fences), supports
   offline directory overrides (`CLOGEM_TIKZJAX` and `:opts {:bundle-path ...}`),
   live 4-mode colour adaptation (`light`, `read`, `dark`, `auto`), decoupled
   multilingual article switching (`clogem:article-lang-change`), and readable
@@ -21,15 +27,15 @@
 
 (def tikzjax-version
   "Pinned `core-tikzjax-pro` web bundle version."
-  "1.0.0")
+  "2.0.0")
 
 (def tikzjax-url
   "Default prebuilt browser bundle archive (`.zip`, unpacked with built-in JVM ZipInputStream)."
-  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v1.0.0/tikzjax-cjk-bundle-1.0.0.zip")
+  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v2.0.0/tikzjax-cjk-bundle-2.0.0.zip")
 
 (def tikzjax-sha256
-  "Exact SHA-256 of `tikzjax-cjk-bundle-1.0.0.zip`."
-  "2b4b8a64f59871c427eb29c363df097c0f486ad335b275ffbdb56fa860ae2a7f")
+  "Exact SHA-256 of `tikzjax-cjk-bundle-2.0.0.zip`."
+  "2b871323ff48a355b3a10fc94d6c75e31a34d01c1e5b1e4e63ad596a7aed8e0a")
 
 (def tikzjax-env
   "Environment variable pointing to a local unpacked `core-tikzjax-pro` bundle directory."
@@ -80,7 +86,7 @@
       (conj {:level   :error
              :message (str ":fences is " (pr-str fences)
                            ", but it must be a non-empty vector of non-blank fence name strings.")
-             :hint    "Default: [\"tikz\"] (or e.g. [\"tikz\" \"chemfig\" \"circuitikz\"])."})
+             :hint    "Default: [\"tikz\"] (or e.g. [\"tikz\" \"chemfig\" \"circuitikz\" \"forest\"])."})
 
       (not (boolean? invert-dark))
       (conj {:level   :error
@@ -98,7 +104,7 @@
       (conj {:level   :error
              :message (str ":bundle-path is " (pr-str bpath)
                            ", expected a non-blank local directory path string or nil.")
-             :hint    "Point :bundle-path (or CLOGEM_TIKZJAX) at an unpacked TikZJax CJK bundle directory."})
+             :hint    "Point :bundle-path (or CLOGEM_TIKZJAX) at an unpacked TikZJax bundle directory."})
 
       (not (and (string? url) (re-matches http-url-re (str/trim url))))
       (conj {:level   :error
@@ -116,7 +122,7 @@
       (conj {:level   :error
              :message (str ":version is " (pr-str ver)
                            ", expected a non-blank version string without path separators.")
-             :hint    "Example: \"1.0.0\"."})
+             :hint    "Example: \"2.0.0\"."})
 
       (and (some? arc) (not (contains? #{:zip :tar.gz} arc)))
       (conj {:level   :error
@@ -149,12 +155,12 @@
               nil))))))
 
 (def ^:private preamble-line-re
-  #"^\s*\\(?:usepackage|usetikzlibrary|pgfplotsset)\b")
+  #"^\s*\\(?:usepackage|usetikzlibrary|usepgfplotslibrary|pgfplotsset|tikzset|definecolor|colorlet|newcommand|renewcommand|DeclareMathOperator)\b")
 
 (defn normalize-tikz-source
   "Ensure authors can write either full standalone documents
   (`\\usepackage{...}\\begin{document}...\\end{document}`) or concise shorthand
-  blocks (`\\begin{tikzpicture}...\\end{tikzpicture}`, ` ```chemfig `, etc.).
+  blocks (`\\begin{tikzpicture}...\\end{tikzpicture}`, ` ```chemfig `, ` ```forest `, etc.).
   Leaves inputs that already contain `\\begin{document}` untouched."
   [lang code]
   (let [s       (str/replace (str code) "\r\n" "\n")
@@ -185,6 +191,9 @@
                        (and (#{"tikz-cd" "tikzcd"} lang) (not (str/includes? s "{tikz-cd}")))
                        "\\usepackage{tikz-cd}"
 
+                       (and (= "forest" lang) (not (str/includes? s "{forest}")))
+                       "\\usepackage{forest}"
+
                        :else nil)
             preamble (->> (concat (when auto-pkg [auto-pkg]) pre-lines)
                           (remove str/blank?)
@@ -193,7 +202,8 @@
             body     (if (and (= "tikz" lang)
                               (not (str/blank? body-raw))
                               (not (str/includes? body-raw "\\begin{"))
-                              (not (str/includes? body-raw "\\chemfig")))
+                              (not (str/includes? body-raw "\\chemfig"))
+                              (not (str/includes? body-raw "\\Forest")))
                        (str "\\begin{tikzpicture}\n" body-raw "\n\\end{tikzpicture}")
                        body-raw)]
         (str (when-not (str/blank? preamble) (str preamble "\n"))
@@ -235,7 +245,7 @@
           engine-js   (locate-bundle-entry!
                        bundle-dir
                        ["tikzjax-cjk.js" "dist/tikzjax-cjk.js" "tikzjax.js"]
-                       "TikZJax CJK engine script")
+                       "TikZJax engine script")
           fonts-css   (first (for [rel ["fonts.css" "dist/fonts.css" "styles.css"]
                                    :when (fs/regular-file? (fs/path bundle-dir rel) {:nofollow-links true})]
                                rel))

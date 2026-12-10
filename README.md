@@ -9,7 +9,7 @@ Official Plugin API v1 monorepo for [`clogem-press`](https://github.com/Cloyez/c
 | [`:tabs`](./tabs/README.md) | `clogem-plugin.tabs` | `"tabs"` | Accessible WAI-ARIA `::: tabs` panels with `@tab` / `@tab:active`, nested Markdown/code/diagrams, `:underline` & `:pills` styles, optional cross-tab label sync, and full no-JS fallback. |
 | [`:diagrams`](./diagrams/README.md) | `clogem-plugin.diagrams` | `"diagrams"` | Self-hosted Mermaid v11 (`11.4.1`, SHA-256 verified & cached at build time) for `mermaid`, `flowchart`, and `sequence` code fences with per-block theme overrides and live dark/light mode sync. |
 | [`:zoom`](./zoom/README.md) | `clogem-plugin.zoom` | `"zoom"` | Click-to-zoom lightbox on article images powered by bundled `medium-zoom@1.1.0` (~3.7 KB gzipped), injecting **zero bytes** on pages without content images. |
-| [`:tikz`](./tikz/README.md) | `clogem-plugin.tikz` | `"tikz"` | Self-hosted LaTeX & TikZ diagram rendering (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`) powered by `core-tikzjax-pro` (SHA-256 verified & cached at build time) with out-of-the-box CJK support and HD PNG export. |
+| [`:tikz`](./tikz/README.md) | `clogem-plugin.tikz` | `"tikz"` | Self-hosted LaTeX & TikZ diagram rendering (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`, `forest`, `siunitx`, and 44 TeX packages) powered by the v2 WebAssembly TeX Worker (SHA-256 verified & cached at build time) with native `\DeclareUnicodeCharacter` CJK layout (Chinese node IDs & auto line wrapping), WOFF2 fonts, and 3x HD PNG export. |
 
 ---
 
@@ -97,4 +97,4 @@ Point `:path` in `site.edn` directly at a local checkout or submodule — no `bb
 ## License
 
 Copyright (c) 2026 clogem-press contributors. Distributed under the [Eclipse Public License 2.0 (EPL-2.0)](./LICENSE).
-`:zoom` bundles `medium-zoom@1.1.0` under its upstream MIT License; `:tikz` fetches the prebuilt `core-tikzjax-pro` WebAssembly/font bundle under its upstream MIT/TeX licenses.
+`:zoom` bundles `medium-zoom@1.1.0` under its upstream MIT License; `:tikz` (`tikz/`) is additionally offered under the EPL-2.0 Exhibit A Secondary License (`GPL-3.0-or-later`, scoped strictly to `tikz/`; see [`tikz/LICENSE`](./tikz/LICENSE)) and fetches the standalone prebuilt WebAssembly/WOFF2 TeX engine archive under `GPL-3.0-or-later`.

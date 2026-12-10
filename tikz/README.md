@@ -1,17 +1,16 @@
 # `:tikz` (`clogem-plugin.tikz`)
 
-Self-hosted LaTeX & **TikZ** diagram plugin (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`, `tikz-3dplot`) for `clogem-press`, powered by `core-tikzjax-pro` with **out-of-the-box CJK (Chinese / Japanese / Korean) compatibility** and **one-click HD font-inlined PNG export**.
-
-Built upon the original [TikZJax](https://github.com/kisonecat/tikzjax) WebAssembly engine (by `@kisonecat` & `@drgrice1`) and `obsidian-tikzjax` (by `@artisticat1`). While native TikZJax builds omit CJK font packages—causing Chinese labels inside `tikzpicture` nodes to fail compilation or disappear—`:tikz` automatically measures mixed Chinese/ASCII character widths via `\makebox` placeholders during TeX layout and restores crisp native Unicode CJK glyphs into the rendered SVG.
+Self-hosted LaTeX & **TikZ** diagram plugin (`tikzpicture`, `circuitikz`, `pgfplots`, `tikz-cd`, `chemfig`, `forest`, `siunitx`, `mathtools`, `tikz-3dplot`, `tikz-feynhand`, and 44 bundled TeX packages) for `clogem-press`, powered by the v2 WebAssembly TeX Worker engine with **native `\DeclareUnicodeCharacter` CJK (Chinese / Japanese / Korean) layout** and **one-click 3x HD font-inlined PNG export**.
 
 ---
 
-## Guarantees
+## Guarantees & v2 Engine Highlights
 
-- **Zero External CDN Requests & Per-Page Zero Overhead**: Pages without a `tikz` code fence emit **0 bytes** of TikZJax styles or scripts. When a page contains a claimed fence, `clogem.plugins/ensure-cached-archive!` verifies the SHA-256 of the prebuilt bundle archive, caches it under `<tools-cache>/plugins/tikz/<version>/`, and emits all assets under `<out>/clogem/plugins/tikz/` with `?v=<sha8>` fingerprints.
-- **4 Colour Modes (`light` / `read` / `dark` / `auto`)**: Black/white diagram strokes automatically follow `--textColor` and `--mainBg` at WCAG-AA contrast across light, sepia reading, and dark modes without black-on-black text.
-- **Decoupled Multilingual Switching**: Listens to `clogem:article-lang-change` to upgrade newly swapped language variants in place without full page reloads.
-- **Mobile Viewport Containment & No-JS Fallback**: Wide diagrams scroll horizontally inside `.clogem-tikz` without overflowing narrow viewports, and degrade cleanly to readable `<pre><code>` source when JavaScript is disabled.
+- **Zero External CDN Requests & Per-Page Zero Overhead**: Pages without a `tikz` code fence emit **0 bytes** of TikZJax styles or scripts. When a page contains a claimed fence, `clogem.plugins/ensure-cached-archive!` verifies the SHA-256 of the prebuilt bundle archive (with 152 externalized WOFF2 TeX fonts + ~18 KB `fonts.css`), caches it under `<tools-cache>/plugins/tikz/<version>/`, and emits all assets under `<out>/clogem/plugins/tikz/` with `?v=<sha8>` fingerprints.
+- **Fine-Grained Native CJK Layout**: Uses `\DeclareUnicodeCharacter` + `\ifincsname` inside the WebAssembly TeX engine — supporting **Chinese TikZ node IDs** (`\node (输入) {输入};`), **automatic Chinese line breaking** with kinsoku punctuation rules inside `text width=...` boxes, and native Computer Modern glyphs for 250 accented Latin/math characters.
+- **44 Bundled LaTeX Packages & Fast Preamble Snapshots**: Out-of-the-box support for `forest`, `siunitx`, `mathtools`, `xparse`/`expl3`, `circuitikz`, `pgfplots`, `pgfplotstable`, `chemfig`, `tikz-cd`, `tikz-3dplot`, `tikz-feynhand`, and 84 TikZ libraries, plus IndexedDB preamble snapshots and exact line-number diagnostic cards.
+- **4 Colour Modes (`light` / `read` / `dark` / `auto`)**: Theme-neutral `currentColor` ink and `.tz-paper-*` classes follow `--textColor` and `--mainBg` at WCAG-AA contrast across light, sepia reading, and dark modes with zero recompiles.
+- **Decoupled Multilingual Switching & Mobile Containment**: Listens to `clogem:article-lang-change` to upgrade newly swapped language variants in place, scrolls wide diagrams horizontally inside `.clogem-tikz`, and degrades cleanly to `<pre><code>` source when JavaScript is disabled.
 
 ---
 
@@ -49,58 +48,62 @@ Built upon the original [TikZJax](https://github.com/kisonecat/tikzjax) WebAssem
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `:fences` | vector of strings | `["tikz"]` | Code fence languages claimed by this plugin (e.g. `["tikz" "chemfig" "circuitikz" "tikz-cd"]`). |
-| `:invert-dark` | boolean | `true` | Automatically adapt black/white diagram strokes and fills for dark & reading colour modes. |
+| `:fences` | vector of strings | `["tikz"]` | Code fence languages claimed by this plugin (e.g. `["tikz" "chemfig" "circuitikz" "forest"]`). |
+| `:invert-dark` | boolean | `true` | Automatically adapt default black ink and white fills for dark & reading colour modes. |
 | `:copy-button` | boolean | `true` | Show the floating top-left button on hover to copy a 3x high-DPI font-inlined PNG. |
-| `:bundle-path` | string or `nil` | `nil` | Optional local path to an unpacked `core-tikzjax-pro` web bundle directory for offline builds (can also be supplied via the `CLOGEM_TIKZJAX` environment variable). |
-| `:url` | string | Official release `.zip` URL | Prebuilt TikZJax CJK bundle archive URL (`.zip` or `.tar.gz`). |
-| `:sha256` | 64-char hex string | `2b4b8a64...e2a7f` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
-| `:version` | string | `"1.0.0"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
+| `:bundle-path` | string or `nil` | `nil` | Optional local path to an unpacked TikZJax web bundle directory for offline builds (can also be supplied via the `CLOGEM_TIKZJAX` environment variable). |
+| `:url` | string | Official release `.zip` URL | Prebuilt TikZJax bundle archive URL (`.zip` or `.tar.gz`). |
+| `:sha256` | 64-char hex string | `2b871323...d8e0a` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
+| `:version` | string | `"2.0.0"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
 | `:archive` | `:zip`, `:tar.gz`, or `nil` | `nil` (auto) | Optional explicit archive format override. |
 
 ---
 
 ## Markdown Usage & Examples
 
-### 1. CJK + Math Flowchart (Concise or Full Standalone Form)
-
-Both concise `\begin{tikzpicture}...\end{tikzpicture}` blocks and full `\usepackage{...}\begin{document}...\end{document}` blocks are supported:
+### 1. CJK + Math Flowchart (Chinese Node IDs & Line Wrapping)
 
 ````markdown
 ```tikz
-\begin{tikzpicture}[>=stealth, node distance=2.8cm]
-  \node[draw, rounded corners, minimum height=0.8cm] (in) {输入信号 $x(t)$};
-  \node[draw, rounded corners, right of=in, minimum height=0.8cm] (flt) {低通滤波器};
-  \node[draw, rounded corners, right of=flt, minimum height=0.8cm] (out) {输出响应 $y(t)$};
-  \draw[->] (in) -- (flt);
-  \draw[->] (flt) -- (out);
+\begin{tikzpicture}[>=stealth, node distance=3cm]
+  \node[draw, rounded corners, minimum height=0.8cm] (输入) {输入信号 $x(t)$};
+  \node[draw, rounded corners, right of=输入, minimum height=0.8cm] (滤波) {低通滤波器};
+  \node[draw, rounded corners, right of=滤波, minimum height=0.8cm] (输出) {输出响应 $y(t)$};
+  \draw[->] (输入) -- (滤波);
+  \draw[->] (滤波) -- (输出);
 \end{tikzpicture}
 ```
 ````
 
-### 2. Circuits, Plots & Chemistry (`\usepackage`)
+### 2. Circuits, Syntax Trees & Physics Units (`circuitikz`, `forest`, `siunitx`)
 
 ````markdown
 ```tikz
 \usepackage{circuitikz}
+\usepackage{siunitx}
 \begin{document}
 \begin{circuitikz}[american, voltage shift=0.5]
   \draw (0,0) to[isource, l=$I_0$, v=$V_0$] (0,2.6)
               to[short, -*, i=$I_0$] (2.4,2.6)
-              to[R=$R_1$] (2.4,0) -- (0,0);
+              to[R=\SI{10}{\kilo\ohm}] (2.4,0) -- (0,0);
 \end{circuitikz}
 \end{document}
 ```
 ````
 
-### 3. Per-Fence Overrides
-
-Disable dark-mode stroke inversion or the copy button on an individual block via fence attributes:
+### 3. Per-Fence Overrides & `%!tikz` Directives
 
 ````markdown
 ```tikz invert=false copy=false
+%!tikz scale=1.15
 \begin{tikzpicture}
   \filldraw[fill=yellow!25, draw=black] (0,0) circle (0.8cm) node {固定配色};
 \end{tikzpicture}
 ```
 ````
+
+---
+
+## Licensing
+
+All Clojure and JS/CSS glue files in `plugins/tikz/` are original code licensed under **EPL-2.0** with an **EPL-2.0 Exhibit A Secondary License (`GPL-3.0-or-later`)** scoped strictly to this `tikz/` directory (see [`tikz/LICENSE`](./LICENSE)), keeping `clogem-press` and all sibling plugins purely under `EPL-2.0` while remaining fully compatible with the separately cached `GPL-3.0-or-later` WebAssembly TeX engine archive.

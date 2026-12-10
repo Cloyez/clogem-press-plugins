@@ -1,0 +1,27 @@
+SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+
+Directory-Scoped Secondary License Notice (`tikz/` plugin only)
+===============================================================
+
+All source files inside this `tikz/` directory (`clogem-plugin.tikz` Clojure build
+integration and `tikz-init.js` / `tikz.css` browser glue) are 100% original code
+distributed under the Eclipse Public License - v 2.0 (see the repository root
+`LICENSE` file), so `clogem-press` and all sibling plugins in `clogem-press-plugins`
+remain strictly under pure `EPL-2.0`.
+
+In accordance with Exhibit A of the Eclipse Public License - v 2.0, the copyright
+holders additionally grant a Secondary License for **this `tikz/` directory only**:
+
+  "This Source Code may also be made available under the following Secondary
+   Licenses when the conditions for such availability set forth in the Eclipse
+   Public License, v. 2.0 are satisfied: GNU General Public License, version 3.0,
+   or any later version (GPL-3.0-or-later)."
+
+Note on the Prebuilt WebAssembly TeX Bundle Archive:
+No GPL-licensed TeX/WebAssembly binary or source code is stored in this Git
+repository. At site build time, `clogem.plugins/ensure-cached-archive!` downloads
+and SHA-256-verifies the standalone prebuilt web engine archive
+(`tikzjax-cjk-bundle-<version>.zip`), which is separately distributed under
+`GPL-3.0-or-later` (with its own embedded `LICENSE` and `NOTICE`; corresponding
+engine source: `EchoJustus/obsidian-tikzjax`, derived from `JackVinati/tikzjax-next`
+and `drgrice1/tikzjax`).

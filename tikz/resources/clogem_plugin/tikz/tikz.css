@@ -1,4 +1,5 @@
 /* Copyright (c) 2026 clogem-press contributors. EPL-2.0 (see LICENSE). */
+/* SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later (Exhibit A Secondary License for plugins/tikz/; see tikz/LICENSE) */
 
 .clogem-tikz {
   position: relative;
@@ -30,7 +31,7 @@
   overflow: visible;
 }
 
-/* Fixed-palette diagrams that opt out of dark-mode stroke inversion keep a
+/* Fixed-palette diagrams that opt out of dark-mode stroke adaptation keep a
  * readable light surface in dark mode so black strokes never vanish. */
 .theme-mode-dark .clogem-tikz[data-upgraded="true"][data-invert-dark="false"] .clogem-tikz__stage {
   background: #ffffff;

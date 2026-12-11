@@ -30,7 +30,7 @@
   }
 
   function readConfig() {
-    var defaults = { invertDark: true, copyButton: true };
+    var defaults = { invertDark: true, copyButton: true, cjkFont: "serif" };
     var el = document.getElementById(CONFIG_ID);
     if (!el || !el.textContent) return defaults;
     try {
@@ -43,7 +43,11 @@
         copyButton:
           parsed && typeof parsed.copyButton === "boolean"
             ? parsed.copyButton
-            : defaults.copyButton
+            : defaults.copyButton,
+        cjkFont:
+          parsed && typeof parsed.cjkFont === "string" && parsed.cjkFont.trim()
+            ? parsed.cjkFont.trim()
+            : defaults.cjkFont
       };
     } catch (_e) {
       return defaults;
@@ -127,6 +131,9 @@
 
     var invertDark = resolveBlockBool(el, "data-tikz-invert", cfg.invertDark);
     var copyButton = resolveBlockBool(el, "data-tikz-copy", cfg.copyButton);
+    var blockFontAttr = el.getAttribute("data-tikz-cjk-font");
+    var cjkFont =
+      blockFontAttr && blockFontAttr.trim() ? blockFontAttr.trim() : cfg.cjkFont;
 
     el.setAttribute("data-upgrading", "true");
     el.setAttribute("data-invert-dark", invertDark ? "true" : "false");
@@ -141,6 +148,7 @@
       api.renderTikzBlock(stage, code, {
         invertColorsInDarkMode: invertDark,
         darkModeBgCss: "var(--mainBg, #ffffff)",
+        cjkFontFamily: cjkFont,
         enableCopyButton: false
       })
     )

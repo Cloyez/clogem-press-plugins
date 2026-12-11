@@ -27,15 +27,15 @@
 
 (def tikzjax-version
   "Pinned `core-tikzjax-pro` web bundle version."
-  "2.0.1")
+  "2.1.0")
 
 (def tikzjax-url
   "Default prebuilt browser bundle archive (`.zip`, unpacked with built-in JVM ZipInputStream)."
-  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v2.0.1/tikzjax-cjk-bundle-2.0.1.zip")
+  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v2.1.0/tikzjax-cjk-bundle-2.1.0.zip")
 
 (def tikzjax-sha256
-  "Exact SHA-256 of `tikzjax-cjk-bundle-2.0.1.zip`."
-  "604c769734d59346eb6afb5f95944b7f7e23ea2e38f0f6006da1718e586713a0")
+  "Exact SHA-256 of `tikzjax-cjk-bundle-2.1.0.zip`."
+  "a408d38a8daeb671780f594c83de1f2a05bd965fd4ea543faff6e666ff9b365e")
 
 (def tikzjax-env
   "Environment variable pointing to a local unpacked `core-tikzjax-pro` bundle directory."
@@ -45,13 +45,14 @@
   {:fences      ["tikz"]
    :invert-dark true
    :copy-button true
+   :cjk-font    "serif"
    :bundle-path nil
    :url         tikzjax-url
    :sha256      tikzjax-sha256
    :version     tikzjax-version})
 
 (def ^:private known-opt-keys
-  #{:fences :invert-dark :copy-button :bundle-path :url :sha256 :version :archive})
+  #{:fences :invert-dark :copy-button :cjk-font :bundle-path :url :sha256 :version :archive})
 
 (def ^:private sha256-re
   #"(?i)^[0-9a-f]{64}$")
@@ -73,6 +74,7 @@
   (let [fences      (:fences opts)
         invert-dark (:invert-dark opts)
         copy-btn    (:copy-button opts)
+        cjk-font    (:cjk-font opts)
         bpath       (:bundle-path opts)
         url         (:url opts)
         sha         (:sha256 opts)
@@ -99,6 +101,12 @@
              :message (str ":copy-button is " (pr-str copy-btn)
                            ", but it must be true or false.")
              :hint    "Set :copy-button false to hide the floating Copy-as-PNG button."})
+
+      (and (some? cjk-font) (not (and (string? cjk-font) (not (str/blank? cjk-font)))))
+      (conj {:level   :error
+             :message (str ":cjk-font is " (pr-str cjk-font)
+                           ", expected a non-blank preset (\"serif\", \"sans\", \"kai\", \"inherit\") or CSS font-family string.")
+             :hint    "Default: \"serif\" (LaTeX academic Songti/Mincho)."})
 
       (and (some? bpath) (not (and (string? bpath) (not (str/blank? bpath)))))
       (conj {:level   :error
@@ -134,7 +142,7 @@
       (into (for [k unknown]
               {:level   :warning
                :message (str "unknown option " (pr-str k) " (ignored).")
-               :hint    "Supported :tikz options: :fences, :invert-dark, :copy-button, :bundle-path, :url, :sha256, :version, :archive."})))))
+               :hint    "Supported :tikz options: :fences, :invert-dark, :copy-button, :cjk-font, :bundle-path, :url, :sha256, :version, :archive."})))))
 
 (defn- parse-fence-bool
   "Parse an optional boolean override key (`invert=false`, `{copy: false}`) from
@@ -153,6 +161,18 @@
                           (str "tikz fence specifies invalid boolean `" key-name "=" raw
                                "`; expected true or false (ignoring override)."))
               nil))))))
+
+(defn- parse-fence-str
+  "Parse an optional string override key (`cjk-font=kai`, `cjk-font=\"LXGW WenKai\"`)
+  from a code fence `:info` string."
+  [info key-name]
+  (let [trimmed (str/trim (str info))
+        rest-s  (second (re-matches #"(?s)\S+(.*)" trimmed))
+        pat     (re-pattern (str "(?i)(?:^|[\\s,{])" key-name
+                                 "\\s*[:=]\\s*(?:\"([^\"]+)\"|'([^']+)'|([A-Za-z0-9_-]+))"))]
+    (when-let [[_ dq sq bare] (and rest-s (re-find pat rest-s))]
+      (let [v (str/trim (or dq sq bare ""))]
+        (when-not (str/blank? v) v)))))
 
 (def ^:private preamble-line-re
   #"^\s*\\(?:usepackage|usetikzlibrary|usepgfplotslibrary|pgfplotsset|tikzset|definecolor|colorlet|newcommand|renewcommand|DeclareMathOperator)\b")
@@ -233,6 +253,7 @@
           norm-code   (normalize-tikz-source lang raw-code)
           fence-inv   (parse-fence-bool info "invert" from-path)
           fence-copy  (parse-fence-bool info "copy" from-path)
+          fence-font  (parse-fence-str info "cjk-font")
           bundle-dir  (plugins/ensure-cached-archive!
                        eff-cfg
                        :tikz
@@ -251,12 +272,14 @@
                                rel))
           cfg-json    (plugins/json-script-content
                        {:invertDark (boolean (:invert-dark merged true))
-                        :copyButton (boolean (:copy-button merged true))})
+                        :copyButton (boolean (:copy-button merged true))
+                        :cjkFont    (or (:cjk-font merged) "serif")})
           attrs       (cond-> {:class           "clogem-tikz"
                                :data-tikz-fence lang
                                :data-tikz-code  norm-code}
                         (some? fence-inv)  (assoc :data-tikz-invert (str fence-inv))
-                        (some? fence-copy) (assoc :data-tikz-copy (str fence-copy)))]
+                        (some? fence-copy) (assoc :data-tikz-copy (str fence-copy))
+                        (some? fence-font) (assoc :data-tikz-cjk-font fence-font))]
       {:hiccup  [:div attrs
                  [:pre.clogem-tikz__source
                   [:code raw-code]]]

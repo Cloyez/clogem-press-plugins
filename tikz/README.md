@@ -51,10 +51,11 @@ Self-hosted LaTeX & **TikZ** diagram plugin (`tikzpicture`, `circuitikz`, `pgfpl
 | `:fences` | vector of strings | `["tikz"]` | Code fence languages claimed by this plugin (e.g. `["tikz" "chemfig" "circuitikz" "forest"]`). |
 | `:invert-dark` | boolean | `true` | Automatically adapt default black ink and white fills for dark & reading colour modes. |
 | `:copy-button` | boolean | `true` | Show the floating top-left button on hover to copy a 3x high-DPI font-inlined PNG. |
+| `:cjk-font` | string | `"serif"` | Default non-Western (CJK) font applied uniformly to rendered SVGs and exported PNGs: `"serif"` (宋体/明体, LaTeX academic default), `"sans"` (黑体/苹方/雅黑), `"kai"` (楷体/霞鹜文楷), `"inherit"` (follow page prose font), or any custom CSS `font-family` stack. |
 | `:bundle-path` | string or `nil` | `nil` | Optional local path to an unpacked TikZJax web bundle directory for offline builds (can also be supplied via the `CLOGEM_TIKZJAX` environment variable). |
 | `:url` | string | Official release `.zip` URL | Prebuilt TikZJax bundle archive URL (`.zip` or `.tar.gz`). |
-| `:sha256` | 64-char hex string | `604c7697...713a0` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
-| `:version` | string | `"2.0.1"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
+| `:sha256` | 64-char hex string | `a408d38a...b365e` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
+| `:version` | string | `"2.1.0"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
 | `:archive` | `:zip`, `:tar.gz`, or `nil` | `nil` (auto) | Optional explicit archive format override. |
 
 ---

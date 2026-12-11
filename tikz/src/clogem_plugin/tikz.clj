@@ -27,15 +27,15 @@
 
 (def tikzjax-version
   "Pinned `core-tikzjax-pro` web bundle version."
-  "2.0.0")
+  "2.0.1")
 
 (def tikzjax-url
   "Default prebuilt browser bundle archive (`.zip`, unpacked with built-in JVM ZipInputStream)."
-  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v2.0.0/tikzjax-cjk-bundle-2.0.0.zip")
+  "https://github.com/Cloyez/clogem-press-plugins/releases/download/tikzjax-cjk-v2.0.1/tikzjax-cjk-bundle-2.0.1.zip")
 
 (def tikzjax-sha256
-  "Exact SHA-256 of `tikzjax-cjk-bundle-2.0.0.zip`."
-  "2b871323ff48a355b3a10fc94d6c75e31a34d01c1e5b1e4e63ad596a7aed8e0a")
+  "Exact SHA-256 of `tikzjax-cjk-bundle-2.0.1.zip`."
+  "604c769734d59346eb6afb5f95944b7f7e23ea2e38f0f6006da1718e586713a0")
 
 (def tikzjax-env
   "Environment variable pointing to a local unpacked `core-tikzjax-pro` bundle directory."

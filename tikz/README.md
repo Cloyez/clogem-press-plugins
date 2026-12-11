@@ -53,8 +53,8 @@ Self-hosted LaTeX & **TikZ** diagram plugin (`tikzpicture`, `circuitikz`, `pgfpl
 | `:copy-button` | boolean | `true` | Show the floating top-left button on hover to copy a 3x high-DPI font-inlined PNG. |
 | `:bundle-path` | string or `nil` | `nil` | Optional local path to an unpacked TikZJax web bundle directory for offline builds (can also be supplied via the `CLOGEM_TIKZJAX` environment variable). |
 | `:url` | string | Official release `.zip` URL | Prebuilt TikZJax bundle archive URL (`.zip` or `.tar.gz`). |
-| `:sha256` | 64-char hex string | `2b871323...d8e0a` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
-| `:version` | string | `"2.0.0"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
+| `:sha256` | 64-char hex string | `604c7697...713a0` | Exact SHA-256 pin verified by `ensure-cached-archive!`. |
+| `:version` | string | `"2.0.1"` | Cache directory version segment under `<tools-cache>/plugins/tikz/`. |
 | `:archive` | `:zip`, `:tar.gz`, or `nil` | `nil` (auto) | Optional explicit archive format override. |
 
 ---
